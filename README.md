@@ -102,7 +102,7 @@ compare.
 ## Install
 
 **Claude (web or desktop app):** download `xpp-code-review.zip` from
-Releases, then Settings > Capabilities > Skills > Upload skill.
+Releases, then Customize > Skills > + > Create skill > Upload a skill.
 
 **Claude Code:**
 
@@ -113,8 +113,8 @@ Releases, then Settings > Capabilities > Skills > Upload skill.
 
 Then, in a repository: *"Review the changes on this branch against main."*
 
-**Copilot Studio:** add the skill files to an agent as knowledge, and paste
-the instructions from the install guide.
+**Copilot Studio:** upload the skill to your agent under Build > Skills > Add
+skill > Upload a skill. The install guide shows how to package it.
 
 Full steps: [docs/install.md](docs/install.md). How to get a diff from Git,
 Azure DevOps or GitHub: [docs/getting-a-diff.md](docs/getting-a-diff.md).

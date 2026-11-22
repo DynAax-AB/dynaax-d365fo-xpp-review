@@ -15,13 +15,16 @@ Pick the tool you use. The skill is the folder `skills/xpp-code-review/`, with a
 ## Claude on the web or desktop app
 
 Skills work in claude.ai and the Claude desktop app on plans where Skills are
-available. Code execution must be switched on in your settings.
+available. Code execution and file creation must be turned on under
+**Settings > Capabilities**. On Team and Enterprise plans, an owner controls this.
 
 1. Download `xpp-code-review.zip` from the repository's **Releases** page. Or
    build it yourself (see [Build the zip file](#build-the-zip-file)).
-2. In Claude, open **Settings > Capabilities > Skills** and choose **Upload skill**.
-3. Upload the zip. The skill shows in the list and can be switched on or off.
-4. Start a new chat, paste a diff (or one of the files in `samples/`) and ask:
+2. In Claude, open **Customize > Skills**.
+3. Select **+**, then **+ Create skill**, then **Upload a skill**, and upload the
+   zip.
+4. Turn the skill on from its row in the list.
+5. Start a new chat, paste a diff (or one of the files in `samples/`) and ask:
    *"Review this X++ change."* Claude picks the skill by itself.
 
 Team and Enterprise admins can also add the skill for everyone in the
@@ -84,11 +87,40 @@ On Windows, `~` is your user folder, for example `C:\Users\you\.claude\skills\`.
 
 ## Microsoft Copilot Studio
 
-Copilot Studio doesn't read skill files as skills, but it can use them as
-knowledge. This works well for a code-review agent in Teams that developers
-paste changes into.
+Copilot Studio can [upload skill files](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/skills-add-existing) directly on agents built with
+the Microsoft Copilot harness. Using these agents can consume Copilot Credits.
+This works well for a code-review agent in Teams that developers paste changes
+into.
 
-1. In Copilot Studio, create an agent (or open an existing one).
+The zip on the Releases page is built for Claude, with the skill inside a folder.
+For Copilot Studio, make a zip with `SKILL.md` at the top level. From the
+repository folder on macOS or Linux:
+
+```bash
+mkdir -p dist && cd skills/xpp-code-review && zip -r ../../dist/xpp-code-review-copilot.zip . -x test-questions.md
+```
+
+On Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force dist | Out-Null
+$files = Get-ChildItem skills\xpp-code-review -Exclude test-questions.md
+Compress-Archive -Path $files.FullName -DestinationPath dist\xpp-code-review-copilot.zip -Force
+```
+
+Then add the skill to your agent:
+
+1. Open your agent in Copilot Studio and select the **Build** tab.
+2. In the components panel, select **Skills**.
+3. In **Add skill**, select **Upload a skill**, then upload the zip.
+4. Test in the **Preview** tab with the questions in `test-questions.md` and the
+   diffs in `samples/`.
+
+### If your agent doesn't show Skills
+
+Older agents can use the same files as knowledge:
+
+1. In Copilot Studio, open the agent.
 2. Under **Knowledge**, choose **Add knowledge > Files** and upload:
    - `SKILL.md` (rename it `xpp-code-review.md`), and
    - every file in the `references/` folder.
@@ -118,13 +150,13 @@ find in the code. Review only what the change adds or changes.
 ## Other AI assistants
 
 Any assistant that accepts custom instructions or uploaded documents can use the
-skill the same way as Copilot Studio: upload the `SKILL.md` and `references/`
-files as documents, and paste the instructions above.
+skill as knowledge: upload the `SKILL.md` and `references/` files as documents,
+and paste the instructions above.
 
 ---
 
 ## Updating
 
 When a new version is released, upload the new zip (Claude), pull the plugin
-update (Claude Code: `/plugin marketplace update`), or replace the knowledge
-files (Copilot Studio).
+update (Claude Code: `/plugin marketplace update`), or use **Replace** on the
+uploaded skill (Copilot Studio).
