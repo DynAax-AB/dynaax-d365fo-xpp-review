@@ -25,7 +25,7 @@ that updates 50,000 rows one at a time, a new menu item that only admins can
 open.
 
 The best practices are spread across Microsoft Learn pages, blog posts and
-people's heads. This repo puts them in one list of **51 review rules** in
+people's heads. This repo puts them in one list of **53 review rules** in
 10 areas, each with a reason and a fix, and teaches an AI assistant to apply
 them to a change.
 
@@ -39,7 +39,7 @@ flowchart LR
     dev["👩‍💻 <b>Developer</b><br/>has a change<br/>ready to merge"]
     change["📄 <b>The X++ change</b><br/>a diff, changed files<br/>or a pull request"]
     ai["🤖 <b>AI assistant</b><br/>Claude, Claude Code<br/>or Copilot Studio"]
-    skill["🧩 <b>xpp-code-review</b><br/>51 rules in 10 areas<br/>with reasons and fixes"]
+    skill["🧩 <b>xpp-code-review</b><br/>53 rules in 10 areas<br/>with reasons and fixes"]
     review["📝 <b>Review</b><br/>findings by severity,<br/>fixes, a merge verdict"]
     lead["🧑‍💼 <b>Lead developer</b><br/>approves the merge"]
 
@@ -70,14 +70,14 @@ assistant can read a pull request with `git` or `gh` if you ask it to.
 | Area | Rules | For example |
 |---|---|---|
 | Extensions, not overlayering | EXT-01 to EXT-05 | No changes to Microsoft models, prefixes on added fields |
-| Chain of Command | COC-01 to COC-07 | Always call `next`, `final` `_Extension` classes, no default values in wrappers |
+| Chain of Command | COC-01 to COC-08 | Always call `next`, `final` `_Extension` classes, light wrappers on busy methods |
 | Event handlers | EVT-01 to EVT-04 | Validation results through the event args, delegates over wrappers |
 | Data access and performance | DAT-01 to DAT-09 | Set-based updates instead of loops, no select inside a loop, `forupdate` in the right transaction |
 | Transactions | TTS-01 to TTS-05 | Balanced `ttsbegin`/`ttscommit`, no dialogs inside, retry only at level 0 |
 | Labels and hard-coded values | LBL-01 to LBL-04 | Labels for all text, no hard-coded companies, no secrets |
 | Security | SEC-01 to SEC-04 | A privilege for every new menu item, lowest access level |
 | Forms and display methods | UI-01 to UI-04 | Cached display methods, no queries per grid row |
-| Batch and error handling | BAT-01 to BAT-05 | SysOperation, retryable batch jobs, no empty `catch` |
+| Batch and error handling | BAT-01 to BAT-06 | Retryable batch jobs, a new version when packed values change, no empty `catch` |
 | Naming and Best Practice | BP-01 to BP-04 | Prefixes, no `breakpoint`, compile-time names |
 
 Every finding gets a severity: 🔴 Blocker, 🟠 Major, 🟡 Minor or 🔵 Question.
@@ -94,7 +94,7 @@ A real review from Claude Code with the draft skill installed, of
 
 ## Try it on the samples
 
-[samples/](samples/) has eight small made-up diffs: five with problems and
+[samples/](samples/) has ten small made-up diffs: seven with problems and
 three that are fine. [expected-findings.md](samples/expected-findings.md)
 lists what a good review must find in each. Give the assistant one and
 compare.

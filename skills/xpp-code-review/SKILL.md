@@ -79,14 +79,14 @@ fine.
 | Area | IDs | Look at |
 |---|---|---|
 | Extensions, not overlayering | EXT-01 to EXT-05 | File paths and models, element names, prefixes, internal or obsolete APIs |
-| Chain of Command | COC-01 to COC-07 | `[ExtensionOf]` classes, `next`, `final`, signatures |
+| Chain of Command | COC-01 to COC-08 | `[ExtensionOf]` classes, `next`, `final`, signatures |
 | Event handlers | EVT-01 to EVT-04 | `[PreHandlerFor]`, `[PostHandlerFor]`, `[DataEventHandler]`, `[SubscribesTo]` |
 | Data access and performance | DAT-01 to DAT-09 | `select`, `while select`, joins, set-based statements, `forupdate` |
 | Transactions | TTS-01 to TTS-05 | `ttsbegin`, `ttscommit`, `try`/`catch`, `retry` |
 | Labels and hard-coded values | LBL-01 to LBL-04 | Strings in quotes, `Label` and `HelpText` properties, URLs, secrets |
 | Security | SEC-01 to SEC-04 | New menu items, privileges, duties, roles, data entities |
 | Forms and display methods | UI-01 to UI-04 | `display` and `edit` methods, data source `init` and `active` |
-| Batch and error handling | BAT-01 to BAT-05 | `RunBase`, `SysOperation`, `BatchRetryable`, `catch` blocks, .NET calls |
+| Batch and error handling | BAT-01 to BAT-06 | `RunBase`, `SysOperation`, `BatchRetryable`, `catch` blocks, .NET calls |
 | Naming and Best Practice | BP-01 to BP-04 | Prefixes, `SuppressBPWarning`, `breakpoint`, names in strings |
 
 ## How to answer

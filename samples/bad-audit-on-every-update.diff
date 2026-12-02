@@ -1,0 +1,65 @@
+diff --git a/Metadata/ContosoSales/ContosoSales/AxClass/SalesTableCON_Extension.xml b/Metadata/ContosoSales/ContosoSales/AxClass/SalesTableCON_Extension.xml
+new file mode 100644
+index 0000000..9d04a7b
+--- /dev/null
++++ b/Metadata/ContosoSales/ContosoSales/AxClass/SalesTableCON_Extension.xml
+@@ -0,0 +1,59 @@
++<?xml version="1.0" encoding="utf-8"?>
++<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
++	<Name>SalesTableCON_Extension</Name>
++	<SourceCode>
++		<Declaration><![CDATA[
++[ExtensionOf(tableStr(SalesTable))]
++public class SalesTableCON_Extension
++{
++}
++]]></Declaration>
++		<Methods>
++			<Method>
++				<Name>validateWrite</Name>
++				<Source><![CDATA[
++    public boolean validateWrite()
++    {
++        boolean ret;
++
++        if (this.CustAccount == "US-001")
++        {
++            // Key account: skip the standard validation.
++            return true;
++        }
++
++        ret = next validateWrite();
++
++        if (ret && this.CONPriority > 5)
++        {
++            ret = checkFailed("Priority must be 5 or lower");
++        }
++
++        return ret;
++    }
++
++]]></Source>
++			</Method>
++			<Method>
++				<Name>update</Name>
++				<Source><![CDATA[
++    public void update()
++    {
++        CONSalesAuditLog auditLog;
++
++        next update();
++
++        // Write an audit row on every update of every order.
++        auditLog.SalesId   = this.SalesId;
++        auditLog.ChangedBy = curUserId();
++        auditLog.Snapshot  = this.CONBuildFullSnapshotXml();
++        auditLog.insert();
++
++        CONSalesConfirmService::notifyWarehouse(this.SalesId);
++    }
++
++]]></Source>
++			</Method>
++		</Methods>
++	</SourceCode>
++</AxClass>

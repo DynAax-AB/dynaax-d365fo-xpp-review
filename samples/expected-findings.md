@@ -56,6 +56,26 @@ An open balance column added to the customer list page.
 - **Must find:** UI-01, UI-02
 - **May find:** a Question about how many customers the list shows
 
+## bad-confirm-orders-service.diff
+
+A service that confirms back-ordered sales orders for one customer group and
+tells the warehouse system.
+
+- **Verdict:** Needs changes before merge
+- **Must find:** TTS-01, TTS-03, TTS-04, BAT-04, DAT-05, DAT-06, LBL-03, LBL-04
+- **May find:** DAT-01, DAT-02, DAT-03, LBL-01, LBL-02, BAT-05, and a
+  Question with no rule ID about the `HttpClient` that is never disposed
+
+## bad-audit-on-every-update.diff
+
+A `SalesTable` extension that skips validation for one customer and writes
+an audit row on every update.
+
+- **Verdict:** Needs changes before merge
+- **Must find:** COC-01, COC-02, COC-08, LBL-01, LBL-03
+- **May find:** TTS-03, and a Question about `CONSalesAuditLog`,
+  `CONPriority` and `CONBuildFullSnapshotXml`, which aren't in the change
+
 ## good-coc-extension.diff
 
 The fixed version of `bad-coc-no-next.diff`.

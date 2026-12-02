@@ -220,6 +220,24 @@ exception hides standard validation and posting errors from the user.
 **Fix:** use `finally` for cleanup, and rethrow (`throw;`) after any logging
 in the `catch`.
 
+### COC-08 Keep wrappers on busy methods light
+
+**Severity:** Major
+
+**Look for:** a wrapper or data event handler on a method that runs for
+every record or line (`insert`, `update`, `validateWrite`, `modifiedField`,
+`onInserted`, `onUpdated` and the like) that calls a web service, builds a
+large XML or JSON snapshot, writes extra tables or runs queries in a loop.
+
+**Why it matters:** the method runs inside the caller's transaction, often
+thousands of times in a posting or import. Every slow call is repeated for
+each record, and an outbound call that hangs holds the caller's locks.
+
+**Fix:** keep the wrapper to a quick check or a small field update. Queue
+the heavy work instead, for example with a business event or a batch job
+that picks up changed records, and make outbound calls outside the
+transaction.
+
 ---
 
 ## 3. Event handlers (EVT)
@@ -373,7 +391,8 @@ database calls.
 
 **Look for:** `select forupdate` or `while select forupdate` outside the
 `ttsbegin` that later calls `update()` or `delete()` on that buffer. Also
-`forupdate` on records that are never updated (Minor).
+`update()` or `delete()` on a buffer that was never selected `forupdate`
+at all, and `forupdate` on records that are never updated (Minor).
 
 **Why it matters:** F&O checks that a record is updated at the same
 transaction level it was selected at. Otherwise the update fails at run time.
@@ -766,6 +785,27 @@ so the user sees a vague error with no cause.
 
 **Fix:** catch the .NET exception, write its message to the Infolog, and
 rethrow.
+
+### BAT-06 Change the version when packed values change
+
+**Severity:** Major
+
+<!-- REVIEW: confirm how a RunBase class behaves when a saved batch task holds an older packed version (falls back to defaults, or fails). -->
+
+**Look for:** a `RunBase` or `RunBaseBatch` class whose `#CurrentList`
+macro, `pack` or `unpack` changes without a new `#CurrentVersion`, or an
+`unpack` that can't read the previous version. For SysOperation, data
+contract members that are renamed, removed or change type.
+
+**Why it matters:** saved batch tasks and last-used dialog values hold the
+packed values from before the change. If the version stays the same, the
+class reads old values into the wrong variables. If it changes without a
+path for the old version, existing jobs may lose their settings, and
+nobody notices until a job processes the wrong records.
+
+**Fix:** raise `#CurrentVersion` whenever the packed list changes, and let
+`unpack` handle the previous version where it can. Add a deployment note
+that saved batch jobs for this class must be checked or created again.
 
 ---
 

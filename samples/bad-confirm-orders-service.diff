@@ -1,0 +1,105 @@
+diff --git a/Metadata/ContosoExtensions/ContosoExtensions/AxClass/CONSalesConfirmService.xml b/Metadata/ContosoExtensions/ContosoExtensions/AxClass/CONSalesConfirmService.xml
+new file mode 100644
+index 0000000..5b81c0e
+--- /dev/null
++++ b/Metadata/ContosoExtensions/ContosoExtensions/AxClass/CONSalesConfirmService.xml
+@@ -0,0 +1,99 @@
++<?xml version="1.0" encoding="utf-8"?>
++<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
++	<Name>CONSalesConfirmService</Name>
++	<SourceCode>
++		<Declaration><![CDATA[
++/// <summary>
++/// Confirms back-ordered sales orders for one customer group.
++/// </summary>
++class CONSalesConfirmService
++{
++}
++]]></Declaration>
++		<Methods>
++			<Method>
++				<Name>confirmOrdersForGroup</Name>
++				<Source><![CDATA[
++    public void confirmOrdersForGroup(CustGroupId _custGroupId)
++    {
++        SalesTable  salesTable;
++        CustTable   custTable;
++        SalesLine   salesLine;
++        InventTable inventTable;
++        int         confirmed;
++
++        ttsbegin;
++
++        while select salesTable
++            where salesTable.SalesStatus == SalesStatus::Backorder
++        {
++            custTable = CustTable::find(salesTable.CustAccount);
++
++            if (custTable.CustGroup != _custGroupId)
++            {
++                continue;
++            }
++
++            while select salesLine
++                where salesLine.SalesId == salesTable.SalesId
++            {
++                select inventTable
++                    where inventTable.ItemId == salesLine.ItemId;
++
++                if (inventTable.CONBlockedForSales)
++                {
++                    info(strFmt("Item %1 is blocked on order %2", salesLine.ItemId, salesTable.SalesId));
++                    return;
++                }
++            }
++
++            try
++            {
++                this.confirmOne(salesTable);
++
++                salesTable.CONConfirmedByBatch = NoYes::Yes;
++                salesTable.update();
++
++                confirmed++;
++            }
++            catch
++            {
++                // Ignore and carry on with the next order.
++            }
++        }
++
++        ttscommit;
++
++        info("Done. Confirmed: " + int2Str(confirmed));
++    }
++
++]]></Source>
++			</Method>
++			<Method>
++				<Name>confirmOne</Name>
++				<Source><![CDATA[
++    private void confirmOne(SalesTable _salesTable)
++    {
++        SalesFormLetter salesFormLetter = SalesFormLetter::construct(DocumentStatus::Confirmation);
++
++        salesFormLetter.update(_salesTable, systemDateGet(), SalesUpdate::All);
++    }
++
++]]></Source>
++			</Method>
++			<Method>
++				<Name>notifyWarehouse</Name>
++				<Source><![CDATA[
++    public static void notifyWarehouse(SalesId _salesId)
++    {
++        System.Net.Http.HttpClient client = new System.Net.Http.HttpClient();
++        str url = "https://wms.contoso.example/api/notify?key=7c2e-EXAMPLE-NOT-REAL&order=" + _salesId;
++
++        client.GetAsync(url).Wait();
++    }
++
++]]></Source>
++			</Method>
++		</Methods>
++	</SourceCode>
++</AxClass>
